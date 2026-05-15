@@ -1,17 +1,18 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-interface ContactRequest {
-  name: string;
-  email: string;
-  phone: string;
-  message: string;
-}
+const contactSchema = z.object({
+  name: z.string().trim().min(2).max(100),
+  email: z.string().trim().email().max(255),
+  phone: z.string().trim().min(8).max(20),
+  message: z.string().trim().min(5).max(2000),
+});
 
 // Função para escapar HTML e garantir texto puro
 const escapeHtml = (text: string): string => {
@@ -29,7 +30,8 @@ serve(async (req) => {
   }
 
   try {
-    const data: ContactRequest = await req.json();
+    const rawData = await req.json();
+    const data = contactSchema.parse(rawData);
     
     const smtpHost = Deno.env.get("SMTP_HOST");
     const smtpPort = parseInt(Deno.env.get("SMTP_PORT") || "587");
@@ -94,10 +96,15 @@ serve(async (req) => {
       { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
   } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("Error sending email:", error);
+    if (error instanceof z.ZodError) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Dados inválidos." }),
+        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
     return new Response(
-      JSON.stringify({ success: false, error: errorMessage }),
+      JSON.stringify({ success: false, error: "Não foi possível processar sua solicitação. Tente novamente mais tarde." }),
       { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
   }
