@@ -1,11 +1,47 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
+
+const arquivoSchema = z.object({
+  name: z.string().min(1).max(255),
+  type: z.enum(["application/pdf", "image/jpeg", "image/jpg", "image/png"]),
+  data: z.string().min(1).max(7_500_000), // ~5MB base64
+});
+
+const preCadastroSchema = z.object({
+  plano: z.string().min(1).max(50),
+  faixaValorVeiculo: z.string().max(50).optional(),
+  nomeCompleto: z.string().trim().min(2).max(150),
+  email: z.string().trim().email().max(255),
+  telefone: z.string().trim().min(8).max(20),
+  nomeContatoEmergencia: z.string().trim().min(2).max(150),
+  contatoEmergencia: z.string().trim().min(8).max(20),
+  vinculoTitular: z.string().min(1).max(50),
+  cpfCnpj: z.string().trim().min(11).max(20),
+  rg: z.string().trim().min(3).max(30),
+  dataNascimento: z.string().min(8).max(20),
+  nomeMae: z.string().trim().min(2).max(150),
+  nomePai: z.string().trim().max(150).optional(),
+  cep: z.string().trim().min(8).max(10),
+  endereco: z.string().trim().min(2).max(200),
+  numeroCasa: z.string().trim().min(1).max(20),
+  bairro: z.string().trim().min(2).max(100),
+  complemento: z.string().trim().max(100).optional(),
+  cidade: z.string().trim().min(2).max(100),
+  estado: z.string().trim().min(2).max(50),
+  diaVencimento: z.string().min(1).max(2),
+  vendedor: z.string().min(1).max(100),
+  veioPorIndicacao: z.string().min(1).max(10),
+  quemIndicou: z.string().trim().max(150).optional(),
+  arquivo: arquivoSchema.optional(),
+  arquivos: z.array(arquivoSchema).max(5).optional(),
+});
 
 const escapeHtml = (text: string): string => {
   return text
@@ -180,7 +216,8 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const data: PreCadastroData = await req.json();
+    const rawData = await req.json();
+    const data = preCadastroSchema.parse(rawData) as PreCadastroData;
 
     let anexoInfo = "";
 
@@ -237,9 +274,14 @@ const handler = async (req: Request): Promise<Response> => {
     );
   } catch (error: unknown) {
     console.error("Error sending email:", error);
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    if (error instanceof z.ZodError) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Dados inválidos." }),
+        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
     return new Response(
-      JSON.stringify({ success: false, error: errorMessage }),
+      JSON.stringify({ success: false, error: "Não foi possível processar seu pré-cadastro. Tente novamente mais tarde." }),
       { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
   }
