@@ -924,7 +924,7 @@ const PreCadastro = () => {
                               <SelectItem value="Alex Coutinho">Alex Coutinho</SelectItem>
                               <SelectItem value="Tiago de Aquino">Tiago de Aquino</SelectItem>
                               <SelectItem value="Wenicios Santos">Wenicios Santos</SelectItem>
-                              <SelectItem value="Ingridy Silva">Ingridy Silva</SelectItem>
+                              <SelectItem value="Alessandro Macedo">Alessandro Macedo</SelectItem>
                               <SelectItem value="Luiz Felipe">Luiz Felipe</SelectItem>
                               <SelectItem value="Ryan Gonçalves">Ryan Gonçalves</SelectItem>
                             </SelectContent>
