@@ -16,6 +16,7 @@ const Header = () => {
     { name: "Como Funciona", href: "/#como-funciona", anchor: "como-funciona" },
     { name: "Por Que Escolher", href: "/#porque", anchor: "porque" },
     { name: "Planos", href: "/planos", isRoute: true },
+    { name: "FAQ", href: "/#faq", anchor: "faq" },
     { name: "Contato", href: "/#contato", anchor: "contato" },
   ];
 
