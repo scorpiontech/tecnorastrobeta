@@ -8,12 +8,13 @@ import Footer from "@/components/Footer";
 const planos = [
   {
     nome: "Moto",
-    preco: "55",
+    preco: "60",
     periodo: "/mês",
     descricao: "Rastreamento completo para sua moto",
     popular: false,
     icon: Bike,
     recursos: [
+      "Contratação e ativação do serviço. R$109,99",
       "Rastreamento em tempo real 24h",
       "Histórico de 30 dias",
       "Alertas de velocidade",
@@ -24,12 +25,13 @@ const planos = [
   },
   {
     nome: "Carro",
-    preco: "60",
+    preco: "65",
     periodo: "/mês",
     descricao: "Proteção completa para seu veículo",
     popular: true,
     icon: Car,
     recursos: [
+      "Contratação e ativação do serviço. R$109,99",
       "Rastreamento em tempo real 24h",
       "Histórico de 90 dias",
       "Alertas de velocidade",
@@ -42,12 +44,13 @@ const planos = [
   },
   {
     nome: "Combo",
-    preco: "100",
+    preco: "110",
     periodo: "/mês",
     descricao: "Moto + Carro com desconto especial",
     popular: false,
     icon: Package,
     recursos: [
+      "Contratação e ativação do serviço. R$109,99",
       "Rastreamento em tempo real 24h",
       "Histórico de 90 dias",
       "Alertas personalizados",
