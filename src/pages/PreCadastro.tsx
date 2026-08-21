@@ -82,9 +82,9 @@ const validateCNPJ = (cnpj: string): boolean => {
 };
 
 const planos = [
-  { value: "moto", label: "Moto - R$ 55,00/mês" },
-  { value: "carro", label: "Carro - R$ 60,00/mês" },
-  { value: "combo", label: "Combo - R$ 100,00/mês" },
+  { value: "moto", label: "Moto - R$ 60,00/mês" },
+  { value: "carro", label: "Carro - R$ 65,00/mês" },
+  { value: "combo", label: "Combo - R$ 110,00/mês" },
   { value: "rastreamento-garantido", label: "Rastreamento Garantido" },
 ];
 
