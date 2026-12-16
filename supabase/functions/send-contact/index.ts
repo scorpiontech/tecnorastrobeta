@@ -86,7 +86,7 @@ serve(async (req) => {
 
     await client.close();
 
-    console.log("Email sent successfully to contato@tecnorastro.net.br");
+    console.log("Form email sent successfully");
 
     return new Response(
       JSON.stringify({ success: true, message: "Email enviado com sucesso" }),

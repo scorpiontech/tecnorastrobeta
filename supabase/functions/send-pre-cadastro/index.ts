@@ -277,7 +277,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     await client.close();
 
-    console.log("Email sent successfully to contato@tecnorastro.net.br");
+    console.log("Form email sent successfully");
 
     return new Response(
       JSON.stringify({ success: true, message: "Pré-cadastro enviado com sucesso!" }),
