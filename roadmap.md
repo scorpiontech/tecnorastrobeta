@@ -5,3 +5,9 @@
 - [x] Reforçar validação dos formulários, documentos, limites de envio e conteúdo dos e-mails.
 - [x] Testar e disponibilizar as correções no Lovable Cloud: 22 testes aprovados, sete páginas verificadas e entradas inválidas recusadas nos dois serviços publicados.
 - [x] Análise aprofundada concluída: corrigidas inserção de conteúdo indevido em e-mails e exposição de endereço nos registros.
+
+## Atualização do domínio próprio
+
+- [x] Identificar a hospedagem: tecnorastro.net.br responde por servidor Nginx externo e não está conectado à publicação Lovable.
+- [x] Conferir no navegador: página do Garantido, página de planos, FAQ e pré-cadastro externos ainda exibem R$90–120/mês e adesão de R$150; o código salvo já contém R$100–130 e adesão de R$250.
+- [ ] Corrigir a implantação externa: aguardando o comando ou script usado pelo usuário no servidor.
