@@ -10,4 +10,4 @@
 
 - [x] Identificar a hospedagem: tecnorastro.net.br responde por servidor Nginx externo e não está conectado à publicação Lovable.
 - [x] Conferir no navegador: página do Garantido, página de planos, FAQ e pré-cadastro externos ainda exibem R$90–120/mês e adesão de R$150; o código salvo já contém R$100–130 e adesão de R$250.
-- [ ] Corrigir a implantação externa: aguardando o comando ou script usado pelo usuário no servidor.
+- [ ] Corrigir a implantação externa: o git pull no servidor é abortado por alteração local em package.json; aguardando o usuário rodar git stash e repetir o deploy no servidor.
