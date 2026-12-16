@@ -1,28 +1,35 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { z } from "npm:zod@4.6.6";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { readJsonBody, RequestError } from "../_shared/request.ts";
 
 const arquivoSchema = z.object({
   name: z.string().min(1).max(255),
   type: z.enum(["application/pdf", "image/jpeg", "image/jpg", "image/png"]),
-  data: z.string().min(1).max(7_500_000), // ~5MB base64
-});
+  data: z.string().min(1).max(6_990_508).regex(/^[A-Za-z0-9+/]+={0,2}$/), // 5 MiB encoded
+}).refine((file) => {
+  try {
+    const decoded = atob(file.data);
+    if (decoded.length > 5 * 1024 * 1024) return false;
+    if (file.type === "application/pdf") return decoded.startsWith("%PDF-");
+    if (file.type === "image/png") return decoded.startsWith("\x89PNG\r\n\x1a\n");
+    return decoded.startsWith("\xff\xd8\xff");
+  } catch {
+    return false;
+  }
+}, { message: "Documento inválido ou maior que 5 MB." });
 
 const preCadastroSchema = z.object({
-  plano: z.string().min(1).max(50),
-  faixaValorVeiculo: z.string().max(50).optional(),
-  nomeCompleto: z.string().trim().min(2).max(150),
+  plano: z.enum(["moto", "carro", "combo", "rastreamento-garantido"]),
+  faixaValorVeiculo: z.enum(["", "ate-10000", "ate-20000", "ate-30000", "ate-40000"]).optional(),
+  nomeCompleto: z.string().trim().min(2).max(150).regex(/^[^\r\n\u0000]+$/),
   email: z.string().trim().email().max(255),
   telefone: z.string().trim().min(8).max(20),
   nomeContatoEmergencia: z.string().trim().min(2).max(150),
   contatoEmergencia: z.string().trim().min(8).max(20),
-  vinculoTitular: z.string().min(1).max(50),
+  vinculoTitular: z.enum(["marido", "esposa", "pai", "mae", "filho", "outros"]),
   cpfCnpj: z.string().trim().min(11).max(20),
   rg: z.string().trim().min(3).max(30),
   dataNascimento: z.string().min(8).max(20),
@@ -35,13 +42,17 @@ const preCadastroSchema = z.object({
   complemento: z.string().trim().max(100).optional(),
   cidade: z.string().trim().min(2).max(100),
   estado: z.string().trim().min(2).max(50),
-  diaVencimento: z.string().min(1).max(2),
+  diaVencimento: z.enum(["05", "10", "20"]),
   vendedor: z.string().min(1).max(100),
-  veioPorIndicacao: z.string().min(1).max(10),
+  veioPorIndicacao: z.enum(["sim", "nao"]),
   quemIndicou: z.string().trim().max(150).optional(),
+  aceiteLgpd: z.literal(true),
   arquivo: arquivoSchema.optional(),
   arquivos: z.array(arquivoSchema).max(5).optional(),
-});
+}).refine((data) => data.plano !== "rastreamento-garantido" || !!data.faixaValorVeiculo,
+  { path: ["faixaValorVeiculo"], message: "Selecione a faixa de valor do veículo." })
+  .refine((data) => data.veioPorIndicacao !== "sim" || (data.quemIndicou?.trim().length ?? 0) >= 3,
+    { path: ["quemIndicou"], message: "Informe quem indicou." });
 
 const escapeHtml = (text: string): string => {
   return text
@@ -93,7 +104,7 @@ const formatVinculo = (vinculo: string): string => {
     marido: "Marido", esposa: "Esposa", pai: "Pai",
     mae: "Mãe", filho: "Filho(a)", outros: "Outros",
   };
-  return vinculos[vinculo] || vinculo;
+  return vinculos[vinculo] || escapeHtml(vinculo);
 };
 
 const formatPlano = (plano: string): string => {
@@ -101,7 +112,7 @@ const formatPlano = (plano: string): string => {
     moto: "Moto - R$ 55,00/mês", carro: "Carro - R$ 60,00/mês",
     combo: "Combo - R$ 100,00/mês", "rastreamento-garantido": "Rastreamento Garantido",
   };
-  return planos[plano] || plano;
+  return planos[plano] || escapeHtml(plano);
 };
 
 const formatFaixaValor = (faixa: string): string => {
@@ -111,7 +122,7 @@ const formatFaixaValor = (faixa: string): string => {
     "ate-30000": "Veículos até R$ 30.000,00 - R$ 120,00/mês",
     "ate-40000": "Veículos até R$ 40.000,00 - R$ 130,00/mês",
   };
-  return faixas[faixa] || faixa;
+  return faixas[faixa] || escapeHtml(faixa);
 };
 
 const buildEmailHtml = (data: PreCadastroData, anexoInfo: string): string => {
@@ -182,7 +193,7 @@ const uploadFile = async (
     const binaryData = Uint8Array.from(atob(arquivo.data), c => c.charCodeAt(0));
     const timestamp = Date.now();
     const safeName = arquivo.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-    const filePath = `${timestamp}_${safeName}`;
+    const filePath = `${timestamp}_${crypto.randomUUID()}_${safeName}`;
 
     const { error: uploadError } = await supabase.storage
       .from("pre-cadastro-docs")
@@ -205,7 +216,7 @@ const uploadFile = async (
     }
     return `<br>• ${escapeHtml(arquivo.name)} (salvo: ${escapeHtml(filePath)})`;
   } catch (err) {
-    console.error("Upload error for", arquivo.name, err);
+    console.error("Document upload failed");
     return `<br>• ${escapeHtml(arquivo.name)} (erro ao salvar)`;
   }
 };
@@ -216,7 +227,7 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const rawData = await req.json();
+    const rawData = await readJsonBody(req, 36_000_000);
     const data = preCadastroSchema.parse(rawData) as PreCadastroData;
 
     let anexoInfo = "";
@@ -273,7 +284,12 @@ const handler = async (req: Request): Promise<Response> => {
       { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
   } catch (error: unknown) {
-    console.error("Error sending email:", error);
+    console.error("Pre-registration request failed", error instanceof RequestError ? error.status : error instanceof z.ZodError ? "validation" : "delivery");
+    if (error instanceof RequestError) {
+      return new Response(JSON.stringify({ success: false, error: error.message }), {
+        status: error.status, headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
     if (error instanceof z.ZodError) {
       return new Response(
         JSON.stringify({ success: false, error: "Dados inválidos." }),

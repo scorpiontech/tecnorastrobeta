@@ -1,5 +1,7 @@
-# Atualização do Rastreamento Garantido
+# Revisão de segurança e funcionamento
 
-- [x] Atualizar pré-cadastro, página de planos, FAQ e conteúdo dos e-mails conforme o folder.
-- [x] Conferir todas as faixas no site e no conteúdo gerado dos e-mails.
-- [x] Disponibilizar a atualização dos e-mails no Lovable Cloud.
+- [x] Verificar alertas básicos e ativar proteção contra senhas vazadas.
+- [x] Verificar privacidade dos documentos e atualizar bibliotecas com correções disponíveis.
+- [x] Reforçar validação dos formulários, documentos, limites de envio e conteúdo dos e-mails.
+- [ ] Testar e disponibilizar as correções no Lovable Cloud.
+- [ ] Análise aprofundada: aguardando o resultado automático do scanner.

@@ -123,7 +123,7 @@ const formSchema = z.object({
   estado: z.string().min(2, "Estado inválido"),
   diaVencimento: z.string().min(1, "Selecione o dia de vencimento"),
   vendedor: z.string().min(1, "Selecione o vendedor"),
-  veioPorIndicacao: z.enum(["sim", "nao"], { required_error: "Selecione uma opção" }),
+  veioPorIndicacao: z.enum(["sim", "nao"], { error: "Selecione uma opção" }),
   quemIndicou: z.string().optional(),
   aceiteLgpd: z.boolean().refine((val) => val === true, {
     message: "Você deve aceitar os termos da LGPD",

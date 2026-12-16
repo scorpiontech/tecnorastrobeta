@@ -1,14 +1,11 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { z } from "npm:zod@4.6.6";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { readJsonBody, RequestError } from "../_shared/request.ts";
 
 const contactSchema = z.object({
-  name: z.string().trim().min(2).max(100),
+  name: z.string().trim().min(2).max(100).regex(/^[^\r\n\u0000]+$/),
   email: z.string().trim().email().max(255),
   phone: z.string().trim().min(8).max(20),
   message: z.string().trim().min(5).max(2000),
@@ -30,7 +27,7 @@ serve(async (req) => {
   }
 
   try {
-    const rawData = await req.json();
+    const rawData = await readJsonBody(req, 16_384);
     const data = contactSchema.parse(rawData);
     
     const smtpHost = Deno.env.get("SMTP_HOST");
@@ -96,7 +93,12 @@ serve(async (req) => {
       { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
   } catch (error: unknown) {
-    console.error("Error sending email:", error);
+    console.error("Contact request failed", error instanceof RequestError ? error.status : error instanceof z.ZodError ? "validation" : "delivery");
+    if (error instanceof RequestError) {
+      return new Response(JSON.stringify({ success: false, error: error.message }), {
+        status: error.status, headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
     if (error instanceof z.ZodError) {
       return new Response(
         JSON.stringify({ success: false, error: "Dados inválidos." }),

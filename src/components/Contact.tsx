@@ -42,7 +42,7 @@ const Contact = () => {
       if (err instanceof z.ZodError) {
         setErrors(prev => ({
           ...prev,
-          [field]: err.errors[0]?.message
+          [field]: err.issues[0]?.message
         }));
       }
     }
@@ -71,7 +71,7 @@ const Contact = () => {
     const result = contactSchema.safeParse(formData);
     if (!result.success) {
       const fieldErrors: FormErrors = {};
-      result.error.errors.forEach(err => {
+      result.error.issues.forEach(err => {
         const field = err.path[0] as keyof FormErrors;
         if (!fieldErrors[field]) fieldErrors[field] = err.message;
       });
