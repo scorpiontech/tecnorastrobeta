@@ -1,15 +1,15 @@
 import { motion } from "framer-motion";
-import { Shield, Car, AlertTriangle, Phone, ArrowLeft, Check, Zap } from "lucide-react";
+import { Car, AlertTriangle, Phone, ArrowLeft, Check, Instagram } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 const faixasPreco = [
-  { valorVeiculo: "Veículos até R$ 10.000,00", preco: "90" },
-  { valorVeiculo: "Veículos até R$ 20.000,00", preco: "100" },
-  { valorVeiculo: "Veículos até R$ 30.000,00", preco: "110" },
-  { valorVeiculo: "Veículos até R$ 40.000,00", preco: "120" },
+  { valorVeiculo: "Veículos até R$ 10.000,00", preco: "100" },
+  { valorVeiculo: "Veículos até R$ 20.000,00", preco: "110" },
+  { valorVeiculo: "Veículos até R$ 30.000,00", preco: "120" },
+  { valorVeiculo: "Veículos até R$ 40.000,00", preco: "130" },
 ];
 
 const beneficios = [
@@ -59,7 +59,7 @@ const RastreamentoGarantido = () => {
                 Segurança Total + Garantia de Assistência Completa!
               </p>
               <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-                Em casos de roubo ou furto, a TecnoRastro traz proteção extra para você!
+                Em casos de roubo ou furto, a Tecnorastro traz proteção extra ao veículo!
               </p>
             </div>
 
@@ -114,7 +114,7 @@ const RastreamentoGarantido = () => {
               className="bg-card border-2 border-primary rounded-2xl p-8 max-w-2xl mx-auto mb-12 text-center"
             >
               <h3 className="text-xl font-bold text-foreground mb-2">Taxa de Adesão Única</h3>
-              <div className="text-4xl font-bold text-gradient-gold mb-2">R$ 150,00</div>
+              <div className="text-4xl font-bold text-gradient-gold mb-2">R$ 250,00</div>
               <p className="text-muted-foreground">
                 (inclui instalação e ativação do programa garantido)
               </p>
@@ -154,7 +154,10 @@ const RastreamentoGarantido = () => {
                 Fale agora com nossa equipe:
               </h3>
               <a
-                href="tel:+5591991465654"
+                href="https://wa.me/5591991465654"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Falar com nossa equipe pelo WhatsApp: (91) 99146-5654"
                 className="inline-flex items-center gap-3 text-3xl md:text-4xl font-bold text-gradient-gold hover:opacity-80 transition-opacity mb-6"
               >
                 <Phone className="w-8 h-8 text-primary" />
@@ -163,9 +166,20 @@ const RastreamentoGarantido = () => {
               <p className="text-muted-foreground mb-8">
                 Tecnologia, segurança e tranquilidade no seu dia a dia!
               </p>
+              <a
+                href="https://www.instagram.com/tecnorastro_oficial/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-8"
+              >
+                <Instagram className="w-5 h-5" />
+                @tecnorastro_oficial
+              </a>
+              <div>
               <Button variant="hero" size="lg" asChild>
                 <Link to="/pre-cadastro">Fazer Pré-Cadastro</Link>
               </Button>
+              </div>
             </motion.div>
           </motion.div>
         </div>
