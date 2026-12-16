@@ -193,8 +193,9 @@ const Planos = () => {
                   Segurança Total + Garantia de Assistência Completa!
                 </p>
                 <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
-                  Em casos de roubo ou furto, a TecnoRastro traz proteção extra para você!
-                  Planos a partir de R$ 90,00/mês.
+                  Em casos de roubo ou furto, a Tecnorastro traz proteção extra ao veículo!
+                  Planos de R$ 100,00 a R$ 130,00/mês, conforme o valor do veículo.
+                  Taxa de adesão única de R$ 250,00, incluindo instalação e ativação do programa garantido.
                 </p>
                 
                 <Button variant="hero" size="lg" asChild>

@@ -26,7 +26,7 @@ const FAQ = () => {
     },
     {
       question: "Como funciona o Rastreamento Garantido?",
-      answer: "É um plano especial com proteção extra. Os valores variam de acordo com a tabela FIPE do seu veículo (entre R$ 90,00 e R$ 120,00 mensais) e possui uma taxa de adesão diferenciada de R$ 150,00.",
+      answer: "O Rastreamento Garantido oferece proteção extra ao veículo em casos de roubo ou furto, com garantia de assistência completa. As mensalidades são: R$ 100,00 para veículos até R$ 10.000,00; R$ 110,00 para veículos até R$ 20.000,00; R$ 120,00 para veículos até R$ 30.000,00; e R$ 130,00 para veículos até R$ 40.000,00. A taxa de adesão única é de R$ 250,00 e inclui instalação e ativação do programa garantido.",
     },
   ];
 

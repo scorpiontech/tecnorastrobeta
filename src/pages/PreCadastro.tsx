@@ -89,10 +89,10 @@ const planos = [
 ];
 
 const faixasValorVeiculo = [
-  { value: "ate-10000", label: "Veículos até R$ 10.000,00 - R$ 90,00/mês" },
-  { value: "ate-20000", label: "Veículos até R$ 20.000,00 - R$ 100,00/mês" },
-  { value: "ate-30000", label: "Veículos até R$ 30.000,00 - R$ 110,00/mês" },
-  { value: "ate-40000", label: "Veículos até R$ 40.000,00 - R$ 120,00/mês" },
+  { value: "ate-10000", label: "Veículos até R$ 10.000,00 - R$ 100,00/mês" },
+  { value: "ate-20000", label: "Veículos até R$ 20.000,00 - R$ 110,00/mês" },
+  { value: "ate-30000", label: "Veículos até R$ 30.000,00 - R$ 120,00/mês" },
+  { value: "ate-40000", label: "Veículos até R$ 40.000,00 - R$ 130,00/mês" },
 ];
 
 const formSchema = z.object({
@@ -503,7 +503,7 @@ const PreCadastro = () => {
                   {planoSelecionado === "rastreamento-garantido" && (
                     <div className="bg-primary/10 border border-primary/30 rounded-lg p-4">
                       <p className="text-sm text-foreground">
-                        <strong className="text-primary">Taxa de adesão única:</strong> R$ 150,00 (inclui instalação e ativação do programa garantido)
+                        <strong className="text-primary">Taxa de adesão única:</strong> R$ 250,00 (inclui instalação e ativação do programa garantido)
                       </p>
                     </div>
                   )}

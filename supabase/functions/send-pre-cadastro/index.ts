@@ -106,10 +106,10 @@ const formatPlano = (plano: string): string => {
 
 const formatFaixaValor = (faixa: string): string => {
   const faixas: Record<string, string> = {
-    "ate-10000": "Veículos até R$ 10.000,00 - R$ 90,00/mês",
-    "ate-20000": "Veículos até R$ 20.000,00 - R$ 100,00/mês",
-    "ate-30000": "Veículos até R$ 30.000,00 - R$ 110,00/mês",
-    "ate-40000": "Veículos até R$ 40.000,00 - R$ 120,00/mês",
+    "ate-10000": "Veículos até R$ 10.000,00 - R$ 100,00/mês",
+    "ate-20000": "Veículos até R$ 20.000,00 - R$ 110,00/mês",
+    "ate-30000": "Veículos até R$ 30.000,00 - R$ 120,00/mês",
+    "ate-40000": "Veículos até R$ 40.000,00 - R$ 130,00/mês",
   };
   return faixas[faixa] || faixa;
 };
@@ -119,7 +119,7 @@ const buildEmailHtml = (data: PreCadastroData, anexoInfo: string): string => {
     ? `<tr><td style="padding: 8px; border-bottom: 1px solid #333; color: #888;">Faixa de Valor do Veículo:</td><td style="padding: 8px; border-bottom: 1px solid #333;">${formatFaixaValor(data.faixaValorVeiculo)}</td></tr>`
     : "";
   const taxaAdesao = data.plano === "rastreamento-garantido"
-    ? `<tr><td style="padding: 8px; border-bottom: 1px solid #333; color: #888;">Taxa de Adesão:</td><td style="padding: 8px; border-bottom: 1px solid #333;">R$ 150,00</td></tr>`
+    ? `<tr><td style="padding: 8px; border-bottom: 1px solid #333; color: #888;">Taxa de Adesão Única:</td><td style="padding: 8px; border-bottom: 1px solid #333;">R$ 250,00 (inclui instalação e ativação do programa garantido)</td></tr>`
     : "";
   const indicacaoInfo = data.veioPorIndicacao === "sim" && data.quemIndicou
     ? `<tr><td style="padding: 8px; border-bottom: 1px solid #333; color: #888;">Quem indicou:</td><td style="padding: 8px; border-bottom: 1px solid #333;">${escapeHtml(data.quemIndicou)}</td></tr>`
